@@ -8,4 +8,6 @@ public interface PacienteRepository extends JpaRepository<Paciente, Long> {
     Optional<Paciente> findByCpf(String cpf);
     boolean existsByCpf(String cpf);
     List<Paciente> findByNomeContainingIgnoreCaseOrderByNomeAsc(String nome);
+    List<Paciente> findAllByOrderByNomeAsc();
+    boolean existsByCpfAndIdNot(String cpf, Long id);
 }

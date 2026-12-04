@@ -7,4 +7,10 @@ import java.util.*;
 public interface DentistaRepository extends JpaRepository<Dentista, Long> {
     Optional<Dentista> findByUsuarioEmail(String email);
     boolean existsByCro(String cro);
+    Optional<Dentista> findByUsuarioId(Long usuarioId);
+    List<Dentista> findAllByOrderByNomeAsc();
+    List<Dentista> findByAtivoTrueOrderByNomeAsc();
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select d from Dentista d where d.id = :id")
+    Optional<Dentista> buscarParaAtualizar(@Param("id") Long id);
 }
