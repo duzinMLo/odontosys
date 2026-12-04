@@ -18,4 +18,6 @@ public interface ConsultaRepository extends JpaRepository<Consulta, Long> {
     @EntityGraph(attributePaths={"paciente", "dentista"})
     @Query("select c from Consulta c where c.id = :id")
     Optional<Consulta> buscarDetalhes(@Param("id") Long id);
+    @Query("select c.dentista.id from Consulta c where c.id = :id")
+    Optional<Long> buscarDentistaId(@Param("id") Long id);
 }
