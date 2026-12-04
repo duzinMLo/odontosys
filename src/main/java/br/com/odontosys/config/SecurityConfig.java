@@ -24,7 +24,7 @@ public class SecurityConfig {
             .requestMatchers("/clinica/**").hasRole("DENTISTA")
             .requestMatchers("/", "/pacientes/**", "/agenda/**").hasAnyRole("RECEPCIONISTA", "DENTISTA")
             .anyRequest().denyAll())
-            .formLogin(f -> f.defaultSuccessUrl("/", true).permitAll())
+            .formLogin(f -> f.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
             .logout(l -> l.logoutSuccessUrl("/login?logout"));
         http.addFilterBefore(new OncePerRequestFilter() {
             @Override protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain) throws ServletException, IOException {
