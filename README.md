@@ -25,39 +25,148 @@ Aplicação monolítica em camadas: navegador → Controller → Service → Rep
 - PostgreSQL local em execução (porta padrão 5432).
 - Git para clonar o projeto.
 
-## Execução local (Windows / PowerShell)
+## Execução local — guia para avaliação (Windows / PowerShell)
 
-1. Clone o repositório e abra sua raiz:
+### 1. Preparar o ambiente
 
-   ```powershell
-   git clone https://github.com/duzinMLo/odontosys.git
-   cd odontosys
-   ```
+Instale Java JDK 21, Maven, Git e PostgreSQL (com pgAdmin, se desejar). Verifique no PowerShell:
 
-2. Crie um banco vazio chamado `odontosys` no PostgreSQL, por exemplo pelo pgAdmin. Use uma conta local com permissões de criação de tabelas e índices nesse banco. A conta `postgres` abaixo é apenas um exemplo de desenvolvimento.
+```powershell
+java -version
+mvn -version
+git --version
+Get-Service *postgres*
+```
 
-3. Configure as variáveis na sessão atual do PowerShell. Substitua os marcadores por credenciais próprias, sem salvar valores reais no código:
+O Maven deve utilizar o JDK 21 e o serviço do PostgreSQL deve estar em execução.
 
-   ```powershell
-   $env:DB_URL="jdbc:postgresql://localhost:5432/odontosys"
-   $env:DB_USER="postgres"
-   $env:DB_PASSWORD="SUA_SENHA_DO_BANCO"
-   $env:ODONTO_ADMIN_EMAIL="recepcao@odontosys.local"
-   $env:ODONTO_ADMIN_PASSWORD="SUA_SENHA_DE_TESTE"
-   ```
+### 2. Clonar o projeto
 
-   A senha inicial deve ter pelo menos oito caracteres e no máximo 72 bytes. A conta de recepção é criada somente se ainda não existir; mudar a variável não redefine a senha de uma conta existente. As duas variáveis `ODONTO_ADMIN_*` podem ser removidas juntas depois da criação da conta. As variáveis devem ser configuradas novamente em uma nova sessão do terminal quando necessárias.
+```powershell
+git clone https://github.com/duzinMLo/odontosys.git
+cd odontosys
+```
 
-4. Execute os testes e inicie a aplicação:
+Caso o repositório seja privado, utilize uma conta GitHub autorizada. Execute os demais comandos na raiz do projeto, onde se encontra o `pom.xml`.
 
-   ```powershell
-   mvn test
-   mvn spring-boot:run
-   ```
+### 3. Criar o banco de dados
 
-5. **Antes de utilizar a agenda**, execute `docs/database/V001__integridade_agenda.sql` no banco `odontosys` pelo Query Tool do pgAdmin, depois de o Hibernate criar as tabelas. Confirme a presença do índice `uk_consulta_agendada`. Repita esse procedimento para cada banco novo. As migrations são manuais; o Hibernate usa `ddl-auto=update`.
+No pgAdmin, conecte-se ao servidor local. Abra o Query Tool no banco `postgres` e execute (somente se o banco ainda não existir):
 
-6. Abra http://localhost:8080 e entre com a conta de recepção configurada. Cadastre dentistas e pacientes fictícios pela interface. Use a conta do dentista para testar os fluxos clínicos.
+```sql
+CREATE DATABASE odontosys;
+```
+
+Utilize um banco vazio de avaliação e uma conta com permissão de criar tabelas e índices. A porta padrão é 5432.
+
+### 4. Configurar as variáveis de ambiente
+
+Copie o arquivo de exemplo:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Abra `.env` em um editor e substitua os valores de senha pelos valores locais. O conteúdo esperado é:
+
+```dotenv
+DB_URL=jdbc:postgresql://localhost:5432/odontosys
+DB_USER=postgres
+DB_PASSWORD=ALTERE_AQUI
+ODONTO_ADMIN_EMAIL=recepcao@odontosys.local
+ODONTO_ADMIN_PASSWORD=Odonto@Teste123
+```
+
+`DB_PASSWORD` deve ser a senha do usuário PostgreSQL da máquina do avaliador. A senha da recepção é apenas um exemplo acadêmico; pode ser substituída por outra de pelo menos oito caracteres e no máximo 72 bytes em UTF-8. Não utilize aspas em torno dos valores no `.env`.
+
+**Importante:** o Spring Boot não carrega automaticamente o `.env` nesta configuração. Importe as variáveis para a sessão atual do PowerShell:
+
+```powershell
+Get-Content .env | ForEach-Object {
+    if ($_ -match '^\s*([^#=\s]+)\s*=(.*)$') {
+        [Environment]::SetEnvironmentVariable(
+            $matches[1], $matches[2].Trim(), 'Process'
+        )
+    }
+}
+```
+
+Repita a importação sempre que abrir um novo terminal. Não publique o `.env` no GitHub.
+
+### 5. Executar os testes e iniciar a aplicação
+
+```powershell
+mvn test
+mvn spring-boot:run
+```
+
+A primeira execução pode levar mais tempo devido ao download de dependências. O Hibernate cria as tabelas automaticamente. Aguarde a mensagem `Started OdontoSysApplication` e mantenha o terminal aberto.
+
+### 6. Criar o índice de integridade (obrigatório para cada banco novo)
+
+Depois de iniciar a aplicação pela primeira vez, abra o Query Tool do pgAdmin conectado ao banco **odontosys** e execute o conteúdo de `docs/database/V001__integridade_agenda.sql`.
+
+Confira o índice:
+
+```sql
+SELECT indexname, indexdef
+FROM pg_indexes
+WHERE schemaname = 'public'
+  AND tablename = 'consultas'
+  AND indexname = 'uk_consulta_agendada';
+```
+
+Deve retornar uma linha com o índice único parcial. Faça isso antes de testar a agenda. Não há necessidade de reiniciar a aplicação. As migrations são manuais; o Hibernate usa `ddl-auto=update`.
+
+### 7. Acessar o sistema
+
+Abra [http://localhost:8080](http://localhost:8080).
+
+| Campo | Valor de exemplo |
+|---|---|
+| E-mail | `recepcao@odontosys.local` |
+| Senha | `Odonto@Teste123` |
+
+Utilize os valores efetivamente configurados no `.env`. A conta inicial é criada automaticamente somente se ainda não existir; alterar a variável de senha não redefine uma conta existente.
+
+### 8. Roteiro rápido de avaliação
+
+1. Entre como recepcionista e cadastre um paciente fictício (por exemplo, Paciente Teste, CPF 123.456.789-09, nascimento 15/05/2000, telefone 44999990000).
+2. Pesquise o paciente por nome ou CPF e edite seus dados.
+3. Cadastre um dentista fictício (por exemplo, Dentista Teste, CRO PR-TESTE-001, e-mail dentista@example.com e senha de teste própria).
+4. Agende uma consulta futura em dia útil, em horário de 30 minutos entre 08h00 e 17h30. Tente duplicar o horário para o mesmo dentista; o sistema deve rejeitar. Teste também reagendamento e cancelamento.
+5. Entre como dentista utilizando a conta recém-criada. Confira a agenda individual e o bloqueio das funcionalidades administrativas.
+6. Registre uma evolução em uma consulta cujo horário já tenha iniciado. Confira a alteração para REALIZADA, registre um complemento e consulte o histórico clínico. Para preparar esse cenário sem esperar, somente em banco local fictício, pode-se ajustar a data de uma consulta de teste, conforme instruções abaixo.
+
+**Cenário clínico opcional:** crie uma consulta futura pela interface e identifique seu ID com:
+
+```sql
+SELECT id, paciente_id, dentista_id, data_hora, status
+FROM consultas ORDER BY id DESC;
+```
+
+Substitua `123` pelo ID da consulta fictícia escolhida e ajuste para um horário passado livre:
+
+```sql
+UPDATE consultas
+SET data_hora = CURRENT_DATE - INTERVAL '3 days' + TIME '09:00'
+WHERE id = 123 AND status = 'AGENDADA'
+RETURNING id, data_hora, status;
+```
+
+Confira que apenas o registro escolhido foi alterado. Se houver conflito de horário, escolha outro horário passado livre. Esse ajuste é apenas preparação de dados para avaliação; não é uma funcionalidade do sistema. Nenhum dado clínico real deve ser utilizado.
+
+### Problemas comuns
+
+| Problema | Verificação |
+|---|---|
+| Falha de autenticação no PostgreSQL | Confira DB_USER, DB_PASSWORD e se as variáveis foram importadas no mesmo terminal. |
+| Banco não encontrado | Crie o banco odontosys e confira DB_URL. |
+| Porta 8080 ocupada | Encerre a instância anterior da aplicação. |
+| Maven não consegue apagar target | Encerre a aplicação e evite pastas sincronizadas pelo OneDrive. |
+| Login inicial não funciona | Confira as variáveis ODONTO_ADMIN_* e se a conta já existia no banco. |
+
+Para encerrar a aplicação, pressione `Ctrl+C` no terminal.
 
 ## Testes e empacotamento
 
@@ -79,7 +188,7 @@ Resultados relatados pelo responsável até 04/12/2026:
 | Verificações SQL | 2/2 |
 | Verificações complementares | 14/14 após correção e revalidação da usabilidade |
 
-As categorias possuem sobreposição. A verificação manual em duas sessões não comprova concorrência determinística. A avaliação de desempenho foi relatada como aprovada, mas não há medições detalhadas para comprovar formalmente a meta de desempenho. O empacotamento foi validado antes da correção visual; recomenda-se repetir `mvn package` na versão final.
+As categorias possuem sobreposição. A verificação manual em duas sessões não comprova concorrência determinística. A avaliação de desempenho foi relatada como aprovada, mas não há medições detalhadas para comprovar formalmente a meta de desempenho. O empacotamento final foi confirmado com BUILD SUCCESS em 04/12/2026.
 
 ## Estrutura
 
