@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${titulo}">OdontoSys</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #16334a;
+            color: white;
+            padding: 20px 32px;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        main {
+            min-height: 80vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px #00000010;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .status {
+            display: inline-block;
+            color: #15803d;
+            background: #dcfce7;
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2 th:text="${titulo}">OdontoSys</h2>
+    </header>
+
+    <main>
+        <div class="card">
+
+            <span class="status">
+                Aplicação em execução
+            </span>
+
+            <h1>Bem-vindo ao OdontoSys</h1>
+
+            <p>
+                Sistema de gerenciamento
+                de clínicas odontológicas.
+            </p>
+
+            <p>
+                Ambiente web configurado
+                com Spring Boot e Thymeleaf.
+            </p>
+
+        </div>
+    </main>
+
+</body>
+</html>
