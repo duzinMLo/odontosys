@@ -1,31 +1,7 @@
-# Maven
 target/
-*.class
-
-# IDE
-.idea/
-.vscode/
-*.iml
-.classpath
-.project
-.settings/
-
-# Credenciais e configurações locais
 .env
 .env.*
-!.env.example
 application-local.properties
-application-local.yml
-
-# Logs
+.idea/
+.vscode/
 *.log
-logs/
-
-# Sistema operacional
-.DS_Store
-Thumbs.db
-
-# Python - ferramentas auxiliares
-__pycache__/
-.venv/
-*.pyc
